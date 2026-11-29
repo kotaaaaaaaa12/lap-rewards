@@ -21,7 +21,10 @@ Object.assign(JA, {
   'Notifications are blocked. Allow them for this site in your browser settings, then reload this page.': '通知がブロックされています。ブラウザの設定でこのサイトの通知を許可してから、このページを再読み込みしてください。',
   'This browser does not support notifications. You can still use all other features.': 'このブラウザは通知に対応していません。その他の機能はそのままご利用いただけます。',
   'On iPhone and iPad, add this app to your Home Screen (Share → Add to Home Screen) and open it from there to turn on notifications.': 'iPhoneとiPadでは、このアプリをホーム画面に追加し(共有 → ホーム画面に追加)、そこから開くと通知をオンにできます。',
-  'Signing out also turns off notifications on this device.': 'サインアウトすると、この端末の通知もオフになります。',
+  'While you are signed out, this device receives no notifications. They resume when you sign in again.': 'サインアウト中は、この端末に通知は届きません。次にサインインすると再開します。',
+  'Turn on notifications?': '通知をオンにしますか?',
+  'You can change this any time under Account → Notifications.': 'あとからでも「アカウント → 通知」で変更できます。',
+  'Not now': 'あとで',
   // server messages
   'The notification subscription is invalid.': '通知の登録情報が正しくありません。',
   'Notifications are not supported for this browser.': 'このブラウザでは通知を利用できません。',

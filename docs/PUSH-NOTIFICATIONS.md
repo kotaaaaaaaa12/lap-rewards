@@ -14,6 +14,8 @@
 
 A student's own redemption request does not notify them. Tapping a notification opens the app at the history or rewards page.
 
+**Asking after sign-in.** In the installed app (added to the Home Screen / PWA), a student who signs in, or who has just created the account, is asked once in a dialog on the home page: *Turn on notifications?* with *Not now* and *Turn on notifications*. Only the tap on that button opens the browser's own permission prompt (browsers, iOS in particular, refuse to show it without a tap, so it cannot be opened automatically). The answer is remembered per person on this device (`localStorage`, key `lap_push_<user id>`); closing the dialog counts as *Not now*. A student who had notifications on and signed out gets them back at the next sign-in without any question. In an ordinary browser tab nothing is asked; use the Account card.
+
 Where it lives in the app: **Account → Notifications** (students only). The card shows what applies to the device: *Turn on notifications*, two switches, *Send a test notification*, *Turn off notifications*. Notifications are per device; the two switches are per person.
 
 ## Setup
@@ -49,7 +51,7 @@ Safari only supports Web Push for apps added to the Home Screen (iOS/iPadOS 16.4
 
 - Nothing is stored about a notification except what is needed to send it; the text is made when it is sent.
 - Notifications can show on a lock screen, so they contain only points, the reason a teacher typed (shortened) and the reward name.
-- **Shared devices:** signing out removes the device from the account. If a session ended without signing out, the next student's home page drops a subscription that is not theirs. A device that someone else registers moves to that person.
+- **Shared devices:** signing out removes the device from the account (the same person's next sign-in restores it, if they had notifications on). If a session ended without signing out, the next student's home page drops a subscription that is not theirs. A device that someone else registers moves to that person.
 - Only addresses of known browser push services (Google FCM, Mozilla, Apple, Windows) are accepted as device endpoints, so the feature cannot be used to make the Worker contact arbitrary sites.
 - At most 10 devices per person; 30 registrations per hour; 5 test notifications per 10 minutes.
 - Accounts that are deactivated or anonymized receive nothing; anonymized accounts lose their devices in the daily job.

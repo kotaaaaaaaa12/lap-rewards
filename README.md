@@ -60,7 +60,7 @@ All permissions are enforced on the server.
 
 ## Push notifications
 
-Students can turn on notifications on a device (Account → Notifications) and are told when points are awarded, deducted, corrected or cancelled, and when a reward redemption is completed or cancelled. Each kind can be switched off separately, and the app works the same without notifications. On iPhone and iPad the app must first be added to the Home Screen. Details, privacy notes and troubleshooting: [docs/PUSH-NOTIFICATIONS.md](docs/PUSH-NOTIFICATIONS.md).
+Students can turn on notifications on a device (Account → Notifications) and are told when points are awarded, deducted, corrected or cancelled, and when a reward redemption is completed or cancelled. Each kind can be switched off separately, and the app works the same without notifications. In the installed app a student is asked once, right after signing in, whether to turn them on. On iPhone and iPad the app must first be added to the Home Screen. Details, privacy notes and troubleshooting: [docs/PUSH-NOTIFICATIONS.md](docs/PUSH-NOTIFICATIONS.md).
 
 ## Local development
 

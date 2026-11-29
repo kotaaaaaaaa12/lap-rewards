@@ -4,8 +4,10 @@
 // person says no, the app works exactly as before.
 //
 // A device is only registered after the person taps "Turn on notifications" (browsers require that tap for
-// the permission prompt). Signing out removes the device again, so on a shared tablet the next person does
-// not see the previous person's notifications.
+// the permission prompt). In the installed app, a student who signs in (or has just created the account) is
+// offered that choice once, in a dialog on the home page; the answer is remembered per person on this device.
+// Signing out removes the device again, so on a shared tablet the next person does not see the previous
+// person's notifications; the next sign-in of someone who had notifications on brings them back by itself.
 
 const PUSH_WAIT_MS = 5000;
 
@@ -29,6 +31,15 @@ const pushReady = () => pushWait(navigator.serviceWorker.ready, PUSH_WAIT_MS);
 function pushKeyBytes(b64u) {
   const bin = atob(b64u.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (b64u.length % 4)) % 4));
   return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+
+/** The choice a person made on this device: 'on', 'off' (declined or turned off) or null (never asked). */
+const pushPrefKey = (id) => 'lap_push_' + id;
+function pushPref(id) {
+  try { return localStorage.getItem(pushPrefKey(id)); } catch { return null; }
+}
+function pushSetPref(id, value) {
+  try { localStorage.setItem(pushPrefKey(id), value); } catch { /* private mode: asked again next time */ }
 }
 
 /** What the server needs to know about a subscription, plus the language to write messages in. */
@@ -58,13 +69,8 @@ async function pushState() {
   return { mode: 'on', prefs: n.prefs };
 }
 
-/** Must be called straight from a tap: the permission prompt only appears for user gestures. */
-async function pushEnable() {
-  const permission = await Notification.requestPermission();
-  if (permission !== 'granted') {
-    toast(t('Notifications were not allowed.'), 'error');
-    return false;
-  }
+/** Creates the browser subscription and registers it with the server. Needs the permission to be granted. */
+async function pushSubscribe() {
   const { public_key } = await api('GET', '/push/key');
   const reg = await pushReady();
   const old = await reg.pushManager.getSubscription();
@@ -76,15 +82,28 @@ async function pushEnable() {
     try { await sub.unsubscribe(); } catch { /* ignore */ }
     throw e;
   }
+}
+
+/** Must be called straight from a tap: the permission prompt only appears for user gestures. */
+async function pushEnable() {
+  const permission = await Notification.requestPermission(); // keep this the first await
+  if (permission !== 'granted') {
+    toast(t('Notifications were not allowed.'), 'error');
+    return false;
+  }
+  await pushSubscribe();
+  pushSetPref(state.user.id, 'on');
   return true;
 }
 
 async function pushDisable() {
   const reg = await pushReady();
   const sub = await reg.pushManager.getSubscription();
-  if (!sub) return;
-  await api('POST', '/me/push/unsubscribe', { endpoint: sub.endpoint });
-  await sub.unsubscribe();
+  if (sub) {
+    await api('POST', '/me/push/unsubscribe', { endpoint: sub.endpoint });
+    await sub.unsubscribe();
+  }
+  pushSetPref(state.user.id, 'off');
 }
 
 function pushFail(e, fallback) {
@@ -154,7 +173,7 @@ function pushCard() {
               }
               await draw();
             } }, t('Turn off notifications'))),
-          h('p', { class: 'muted small' }, t('Signing out also turns off notifications on this device.')),
+          h('p', { class: 'muted small' }, t('While you are signed out, this device receives no notifications. They resume when you sign in again.')),
         ];
     }
   };
@@ -165,6 +184,7 @@ function pushCard() {
 
 /** Called before signing out: forget this device, and never let signing out wait on it. */
 async function pushOnSignOut() {
+  pushSyncedFor = null; // the next sign-in in this page may offer or restore notifications again
   if (!pushSupported()) return;
   try {
     const reg = await pushWait(navigator.serviceWorker.ready, 2000);
@@ -177,22 +197,56 @@ async function pushOnSignOut() {
 
 let pushSyncedFor = null;
 
+/** The question asked after signing in from the installed app. Opened without any browser prompt. */
+function pushOffer(u) {
+  pushSetPref(u.id, 'off'); // asked once: closing the dialog counts as "not now"; "Turn on" overwrites it
+  openModal(t('Turn on notifications?'),
+    h('div', null,
+      h('p', null, t('Get notified when you receive points or your reward request is updated.')),
+      h('p', { class: 'muted small' }, t('You can change this any time under Account → Notifications.'))),
+    [
+      { label: t('Not now'), kind: 'ghost', onclick: (_b, m) => m.close() },
+      // The tap on this button is the user gesture the browser's permission prompt needs.
+      { label: t('Turn on notifications'), kind: 'primary', onclick: async (btn, m) => {
+        btn.disabled = true;
+        try {
+          if (await pushEnable()) toast(t('Notifications turned on.'), 'success');
+        } catch (e) {
+          pushFail(e, t('Could not turn on notifications.'));
+        }
+        m.close();
+      } },
+    ]);
+}
+
 /**
- * Once per page load, after a student's home page opened: if this browser holds a subscription that does not
- * belong to the signed-in student (a session ended without signing out, someone else signed in), remove it;
- * if it does, refresh the language the messages are written in.
+ * Once per page load and person, after a student's home page opened:
+ *  - a subscription in this browser that does not belong to the signed-in student (a session ended without
+ *    signing out, someone else signed in) is removed; their own one only gets the app language refreshed;
+ *  - a student who had notifications on here (and signed out since) gets them back without being asked;
+ *  - a student who was never asked, using the installed app, is asked once.
  */
 async function pushSync() {
   const u = state.user;
   if (!u || u.role !== 'student' || pushSyncedFor === u.id || !pushSupported()) return;
   pushSyncedFor = u.id;
   try {
-    if (Notification.permission !== 'granted') return;
-    const reg = await pushReady();
-    const sub = await reg.pushManager.getSubscription();
-    if (!sub) return;
-    const st = await api('POST', '/me/push/status', { endpoint: sub.endpoint });
-    if (!st.subscribed) await sub.unsubscribe();
-    else if (st.lang !== lang) await api('POST', '/me/push/subscribe', pushBody(sub));
+    let subscribed = false;
+    if (Notification.permission === 'granted') {
+      const reg = await pushReady();
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) {
+        const st = await api('POST', '/me/push/status', { endpoint: sub.endpoint });
+        if (!st.subscribed) await sub.unsubscribe();
+        else {
+          subscribed = true;
+          if (st.lang !== lang) await api('POST', '/me/push/subscribe', pushBody(sub));
+        }
+      }
+    }
+    if (subscribed || Notification.permission === 'denied') return;
+    const pref = pushPref(u.id);
+    if (pref === 'on' && Notification.permission === 'granted') await pushSubscribe();
+    else if (pref === null && pushIsInstalled()) pushOffer(u);
   } catch { /* best effort */ }
 }

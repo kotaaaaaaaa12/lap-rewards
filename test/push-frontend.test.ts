@@ -11,11 +11,14 @@ import { FakeEl, FakeNode, FakeText, button, plain, settle, text } from './faked
 interface Opts {
   supported?: boolean; permission?: 'default' | 'granted' | 'denied'; ua?: string; standalone?: boolean;
   existing?: string | null; // endpoint of a subscription the browser already holds
+  stored?: Record<string, string>; // what localStorage already holds (a remembered choice)
   grant?: boolean; role?: string; serverKnows?: string[]; serverLang?: string;
 }
 
 function makeBrowser(o: Opts = {}) {
-  const log = { api: [] as [string, string, any][], subscribeOptions: [] as any[], requestPermission: 0, unsubscribed: [] as string[], toasts: [] as string[] };
+  const log = { api: [] as [string, string, any][], subscribeOptions: [] as any[], requestPermission: 0, unsubscribed: [] as string[], toasts: [] as string[], order: [] as string[] };
+  const store = new Map<string, string>(Object.entries(o.stored ?? {}));
+  const modals: { title: string; body: FakeEl; actions: any[]; closed: boolean }[] = [];
   const server = {
     devices: new Set(o.serverKnows ?? []), lang: o.serverLang ?? 'en', prefs: { points: true, redemptions: true },
   };
@@ -32,7 +35,7 @@ function makeBrowser(o: Opts = {}) {
     },
   };
   const supported = o.supported !== false;
-  const notification: any = { permission: o.permission ?? 'default', requestPermission: async () => { log.requestPermission++; notification.permission = o.grant === false ? 'denied' : 'granted'; return notification.permission; } };
+  const notification: any = { permission: o.permission ?? 'default', requestPermission: async () => { log.requestPermission++; log.order.push('permission'); notification.permission = o.grant === false ? 'denied' : 'granted'; return notification.permission; } };
   const body = new FakeEl('body'); const app = new FakeEl('div'); const toastEl = new FakeEl('div');
   const document = {
     documentElement: {} as Record<string, string>, body,
@@ -45,6 +48,7 @@ function makeBrowser(o: Opts = {}) {
   const ctx: any = {
     document, window, navigator, Node: FakeNode, console, Intl, URLSearchParams, Promise, JSON, Math, Date, Object, Array, Uint8Array, Error, atob,
     setTimeout: (f: () => void, ms: number) => { const t = setTimeout(f, ms); t.unref?.(); return t; }, clearTimeout,
+    localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) },
     location: { hash: '' }, crypto: { randomUUID: () => 'abcdef12-3456-7890-abcd-ef1234567890' },
   };
   if (supported) ctx.Notification = notification;
@@ -63,16 +67,18 @@ function makeBrowser(o: Opts = {}) {
   };
   ctx.__api = async (method: string, path: string, body?: any) => {
     log.api.push([method, path, body]);
+    log.order.push('api ' + path);
     const f = routes[`${method} ${path}`];
     if (!f) throw new Error('unmocked API call: ' + method + ' ' + path);
     return f(body);
   };
-  vm.runInContext('api = __api; render = () => {}', ctx);
+  ctx.__openModal = (title: string, body: FakeEl, actions: any[]) => { const m = { title, body, actions, closed: false }; modals.push(m); return { close: () => { m.closed = true; } }; };
+  vm.runInContext('api = __api; render = () => {}; openModal = __openModal', ctx);
   ctx.__user = { id: 3, login_id: 'alice', nickname: 'Alice', role: o.role ?? 'student', class_id: null, class_name: null, balance: 0, must_change_password: false };
   vm.runInContext('state.user = __user', ctx);
   const run = (code: string) => vm.runInContext(code, ctx);
   const card = async () => { const c = run('pushCard()') as FakeEl; await settle(); return c; };
-  return { ctx, log, server, reg, notification, run, card, app, toastEl };
+  return { ctx, log, server, reg, notification, run, card, app, toastEl, store, modals };
 }
 
 test('browsers without push support: a calm explanation, no server calls, the app is unaffected', async () => {
@@ -253,4 +259,131 @@ test('sign-out button on the Account page forgets the device before signing out'
   b.log.api.length = 0;
   await button(root, 'Sign out').fire('click'); await settle();
   assert.deepEqual(b.log.api.map(([m, p]) => `${m} ${p}`), ['POST /me/push/unsubscribe', 'POST /auth/logout']);
+});
+
+// ---------- asking after sign-in, in the installed app ----------
+const closeModal = (m: { closed: boolean }) => ({ close: () => { m.closed = true; } });
+const choice = (m: { actions: any[] }, label: string) => m.actions.find((a) => a.label === label);
+
+test('installed app, never asked: a dialog appears on the home page, nothing else happens before the tap', async () => {
+  const b = makeBrowser({ permission: 'default', standalone: true });
+  await b.run('pushSync()'); await settle();
+  assert.equal(b.modals.length, 1);
+  const m = b.modals[0];
+  assert.equal(m.title, 'Turn on notifications?');
+  assert.match(text(m.body), /Get notified when you receive points/);
+  assert.match(text(m.body), /Account → Notifications/);
+  assert.deepEqual(plain(m.actions.map((a) => a.label)), ['Not now', 'Turn on notifications']);
+  assert.equal(b.log.requestPermission, 0, 'the browser prompt waits for the tap');
+  assert.equal(b.log.subscribeOptions.length, 0);
+  assert.equal(b.store.get('lap_push_3'), 'off', 'asked only once, whatever happens to the dialog');
+});
+
+test('"Turn on" asks the browser first thing in the tap, then registers the device', async () => {
+  const b = makeBrowser({ permission: 'default', standalone: true });
+  await b.run('pushSync()'); await settle();
+  b.log.order.length = 0;
+  const m = b.modals[0];
+  await choice(m, 'Turn on notifications').onclick(new FakeEl('button'), closeModal(m));
+  assert.equal(b.log.order[0], 'permission', 'no network call may come before the permission prompt (it would lose the tap)');
+  assert.deepEqual(b.log.order, ['permission', 'api /push/key', 'api /me/push/subscribe']);
+  assert.ok(b.server.devices.has('https://fcm.googleapis.com/fcm/send/new-device'));
+  assert.equal(b.store.get('lap_push_3'), 'on');
+  assert.equal(m.closed, true);
+  assert.match(b.toastEl.textContent, /Notifications turned on\./);
+});
+
+test('"Not now" and a refused browser prompt both leave the app working and are not asked again', async () => {
+  const b = makeBrowser({ permission: 'default', standalone: true });
+  await b.run('pushSync()'); await settle();
+  await choice(b.modals[0], 'Not now').onclick(new FakeEl('button'), closeModal(b.modals[0]));
+  assert.equal(b.log.requestPermission, 0);
+  assert.equal(b.store.get('lap_push_3'), 'off');
+  assert.equal(b.modals[0].closed, true);
+
+  const refused = makeBrowser({ permission: 'default', standalone: true, grant: false });
+  await refused.run('pushSync()'); await settle();
+  const m = refused.modals[0];
+  await choice(m, 'Turn on notifications').onclick(new FakeEl('button'), closeModal(m));
+  assert.match(refused.toastEl.textContent, /Notifications were not allowed\./);
+  assert.equal(refused.store.get('lap_push_3'), 'off');
+  assert.equal(refused.server.devices.size, 0);
+
+  // a new page load asks nobody again
+  const again = makeBrowser({ permission: 'default', standalone: true, stored: { lap_push_3: 'off' } });
+  await again.run('pushSync()'); await settle();
+  assert.equal(again.modals.length, 0);
+});
+
+test('no dialog in a normal browser tab, when blocked, for staff, or without support', async () => {
+  for (const [name, opts] of [
+    ['browser tab', { permission: 'default' }],
+    ['blocked', { permission: 'denied', standalone: true }],
+    ['teacher', { permission: 'default', standalone: true, role: 'teacher' }],
+    ['unsupported', { supported: false, standalone: true }],
+  ] as const) {
+    const b = makeBrowser(opts as Opts);
+    await b.run('pushSync()'); await settle();
+    assert.equal(b.modals.length, 0, name);
+    assert.equal(b.log.requestPermission, 0, name);
+  }
+});
+
+test('asked once per person: the next student on the same device is asked too', async () => {
+  const b = makeBrowser({ permission: 'default', standalone: true, stored: { lap_push_3: 'off' } });
+  b.ctx.__other = { id: 8, login_id: 'bob', nickname: 'Bob', role: 'student', class_id: null, class_name: null, balance: 0, must_change_password: false };
+  b.run('state.user = __other');
+  await b.run('pushSync()'); await settle();
+  assert.equal(b.modals.length, 1);
+  assert.equal(b.store.get('lap_push_8'), 'off');
+});
+
+test('someone who had notifications on gets them back after signing in again, without being asked', async () => {
+  const ep = 'https://fcm.googleapis.com/fcm/send/mine';
+  const b = makeBrowser({ permission: 'granted', standalone: true, existing: ep, serverKnows: [ep], stored: { lap_push_3: 'on' } });
+  await b.run('pushOnSignOut()');
+  assert.equal(b.store.get('lap_push_3'), 'on', 'signing out keeps the choice');
+  assert.deepEqual(b.log.unsubscribed, [ep]);
+  assert.equal(b.reg.sub, null);
+
+  b.log.order.length = 0;
+  await b.run('pushSync()'); await settle(); // the next sign-in, in the same page
+  assert.equal(b.modals.length, 0, 'no question');
+  assert.equal(b.log.requestPermission, 0, 'no browser prompt');
+  assert.deepEqual(b.log.order, ['api /push/key', 'api /me/push/subscribe']);
+  assert.equal(b.server.devices.has('https://fcm.googleapis.com/fcm/send/new-device'), true);
+});
+
+test('a choice to turn notifications off is respected: no silent restore', async () => {
+  const b = makeBrowser({ permission: 'granted', standalone: true, stored: { lap_push_3: 'off' } });
+  await b.run('pushSync()'); await settle();
+  assert.equal(b.modals.length, 0);
+  assert.equal(b.log.subscribeOptions.length, 0);
+});
+
+test('browser permission already granted but this person never chose: asked once, one tap', async () => {
+  const b = makeBrowser({ permission: 'granted', standalone: true });
+  await b.run('pushSync()'); await settle();
+  assert.equal(b.modals.length, 1);
+  assert.equal(b.log.subscribeOptions.length, 0, 'not registered without an answer');
+});
+
+test('the Account card keeps the remembered choice in step', async () => {
+  const b = makeBrowser({ permission: 'default' });
+  const c = await b.card();
+  await button(c, 'Turn on notifications').fire('click'); await settle();
+  assert.equal(b.store.get('lap_push_3'), 'on');
+  const on = await b.card();
+  await button(on, 'Turn off notifications').fire('click'); await settle();
+  assert.equal(b.store.get('lap_push_3'), 'off');
+});
+
+test('Japanese dialog', async () => {
+  const b = makeBrowser({ permission: 'default', standalone: true });
+  b.run("setLang('ja')");
+  await b.run('pushSync()'); await settle();
+  const m = b.modals[0];
+  assert.equal(m.title, '通知をオンにしますか?');
+  assert.match(text(m.body), /あとからでも「アカウント → 通知」で変更できます。/);
+  assert.deepEqual(plain(m.actions.map((a) => a.label)), ['あとで', '通知をオンにする']);
 });
