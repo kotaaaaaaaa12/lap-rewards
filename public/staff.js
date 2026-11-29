@@ -219,7 +219,9 @@ async function viewAwards(root) {
   type.addEventListener('change', () => load(true));
   more.addEventListener('click', () => load(false));
   append(root, [
-    h('div', { class: 'section-head' }, h('h2', null, t('Award history'))),
+    h('div', { class: 'section-head' }, h('h2', null, t('Award history')),
+      isAdmin() && typeof openResetFlow === 'function'
+        ? h('button', { class: 'btn small ghost', type: 'button', onclick: () => openResetFlow(() => load(true)) }, t('Reset history…')) : null),
     h('div', { class: 'toolbar' }, h('label', { class: 'check', for: 'only_mine' }, mine, ' ', t('Only my entries')), type), list, more]);
   await load(true);
 }

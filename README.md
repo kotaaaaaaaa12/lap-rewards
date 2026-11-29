@@ -49,7 +49,7 @@ Translations live in `public/i18n.js` (the notification feature adds its own ent
 
 - **Student**: self-registers, sees balance and history, redeems rewards, changes password, can turn on push notifications.
 - **Teacher**: searches students (by name or login ID, or by class), awards points to one or many students, cancels awards they made, creates and edits classes, assigns students to classes.
-- **Administrator**: everything a teacher can do, plus accounts (create, reset password, deactivate, change role, delete), manual point adjustments, rewards, redemptions, activity log, backups. An administrator can also cancel any award, and can invalidate a redemption even after it was completed (the points are returned).
+- **Administrator**: everything a teacher can do, plus accounts (create, reset password, deactivate, change role, delete), manual point adjustments, rewards, redemptions, activity log, backups. An administrator can also cancel any award, can invalidate a redemption even after it was completed (the points are returned), and can reset the point history, e.g. to remove test data before real use (see [docs/RESET-HISTORY.md](docs/RESET-HISTORY.md)).
 
 ### Deactivate vs. delete
 
@@ -85,7 +85,7 @@ See [docs/BACKUP-RESTORE.md](docs/BACKUP-RESTORE.md).
 
 - Passwords: PBKDF2-SHA256 with a random salt; never stored or logged in plaintext.
 - Sessions: random token in an `HttpOnly; Secure; SameSite=Strict` cookie; only its SHA-256 hash is stored. Changing a password signs out every device.
-- Every point change is a row in an append-only ledger (database triggers reject UPDATE and DELETE). Cancellations are new rows that reference the original; an original can be cancelled once.
+- Every point change is a row in an append-only ledger (database triggers reject UPDATE and DELETE). Cancellations are new rows that reference the original; an original can be cancelled once. The only exception is the administrator's explicit, confirmed and backed-up history reset (see [docs/RESET-HISTORY.md](docs/RESET-HISTORY.md)).
 - Submissions carry a one-time key, so double clicks and retries cannot award or redeem twice.
 - All queries use bound parameters. State-changing requests must come from the same origin.
 - Login, registration, password change and other sensitive endpoints are rate limited.

@@ -5,10 +5,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Client, key } from './helpers.ts';
 import { FakeD1, makeEnv } from './fake.ts';
+import { world } from './world.ts';
 import { decrypt, newBrowserSubscription } from './push-helpers.ts';
 import { ensureSchema } from '../src/db.ts';
 import { MIGRATIONS } from '../src/migrations.ts';
-import { hashPassword } from '../src/auth.ts';
 import { insertCancel, insertTx } from '../src/ledger.ts';
 import { runScheduled } from '../src/index.ts';
 import { CRON_MAX, IN_REQUEST_MAX, dispatchPushEvents, drainOutbox, enqueueNewEvents, runPushCron } from '../src/push.ts';
@@ -37,35 +37,6 @@ const subBody = (n: number, lang: 'en' | 'ja' = 'en') => ({
   endpoint: endpointOf(n), keys: { p256dh: browser.p256dh, auth: browser.auth }, lang,
 });
 const read = (m: Sent) => decrypt(m.body, browser.d, browser.p256dh, browser.auth).then((s) => JSON.parse(s));
-
-async function world() {
-  const env = makeEnv();
-  const raw = (env.DB as unknown as FakeD1).raw;
-  const admin = new Client(env, '10.0.0.1');
-  let r = await admin.post('/api/setup', { token: 'setup-token-for-tests', login_id: 'admin', nickname: 'Admin', password: 'adminpass1' });
-  assert.equal(r.status, 201);
-  await admin.login('admin', 'adminpass1');
-
-  // A teacher, created directly in the database.
-  raw.prepare(`INSERT INTO users (login_id, nickname, password_hash, role) VALUES ('teacher1', 'Ms Teacher', ?1, 'teacher')`)
-    .run(await hashPassword('teacherpass1', 1000));
-  const teacher = new Client(env, '10.0.0.2');
-  assert.equal((await teacher.login('teacher1', 'teacherpass1')).status, 200);
-
-  const people: Record<string, Client> = {};
-  const ids: Record<string, number> = {};
-  for (const [i, name] of ['alice', 'bob'].entries()) {
-    const c = new Client(env, `10.0.1.${i}`);
-    r = await c.post('/api/auth/register', { nickname: name, login_id: name, password: 'studentpass1', password_confirm: 'studentpass1' });
-    assert.equal(r.status, 201);
-    await c.login(name, 'studentpass1');
-    people[name] = c;
-    ids[name] = (raw.prepare('SELECT id FROM users WHERE login_id = ?1').get(name) as { id: number }).id;
-  }
-  const outbox = () => (raw.prepare('SELECT * FROM push_outbox ORDER BY id').all() as any[]);
-  const devices = () => (raw.prepare('SELECT * FROM push_subscriptions ORDER BY id').all() as any[]);
-  return { env, raw, admin, teacher, alice: people.alice, bob: people.bob, ids, outbox, devices };
-}
 
 test('registering a device validates the subscription and the push service host', async () => {
   const w = await world();

@@ -6,29 +6,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 
-class FakeNode {}
-class FakeText extends FakeNode { data: string; constructor(d: string) { super(); this.data = d; } get textContent() { return this.data; } }
-class FakeEl extends FakeNode {
-  tag: string; children: FakeNode[] = []; attrs: Record<string, string> = {}; listeners: Record<string, Function[]> = {};
-  className = ''; hidden = false; value = ''; checked = false; disabled = false; type = ''; parent: FakeEl | null = null;
-  constructor(tag: string) { super(); this.tag = tag; }
-  append(...kids: FakeNode[]) { for (const k of kids) { (k as any).parent = this; this.children.push(k); } }
-  get firstChild() { return this.children[0] ?? null; }
-  removeChild(c: FakeNode) { this.children = this.children.filter((x) => x !== c); return c; }
-  setAttribute(k: string, v: string) { this.attrs[k] = v; }
-  addEventListener(t: string, f: Function) { (this.listeners[t] ??= []).push(f); }
-  get textContent(): string { return this.children.map((c: any) => c.textContent).join(' '); }
-  all(): FakeEl[] { return [this, ...this.children.flatMap((c) => (c instanceof FakeEl ? c.all() : []))]; }
-  async fire(type: string) { for (const f of this.listeners[type] ?? []) await f({ currentTarget: this, target: this }); }
-}
-const plain = (x: unknown) => JSON.parse(JSON.stringify(x)); // objects made inside the vm have another prototype
-const text = (el: FakeEl) => el.textContent.replace(/\s+/g, ' ').trim();
-const button = (root: FakeEl, label: string) => {
-  const b = root.all().find((e) => e.tag === 'button' && text(e) === label);
-  assert.ok(b, `button "${label}" not found in: ${text(root)}`);
-  return b!;
-};
-const settle = async () => { for (let i = 0; i < 8; i++) await new Promise((r) => setImmediate(r)); };
+import { FakeEl, FakeNode, FakeText, button, plain, settle, text } from './fakedom.ts';
 
 interface Opts {
   supported?: boolean; permission?: 'default' | 'granted' | 'denied'; ua?: string; standalone?: boolean;
