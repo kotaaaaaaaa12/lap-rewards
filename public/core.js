@@ -183,7 +183,7 @@ const ACTION_LABELS = {
   'class.delete': 'Class deleted', 'user.delete': 'Account deleted', 'class.assign': 'Students assigned to class', 'points.award': 'Points awarded',
   'points.adjust': 'Points adjusted', 'points.cancel': 'Award cancelled', 'reward.create': 'Reward created',
   'reward.update': 'Reward updated', 'redemption.complete': 'Redemption completed', 'redemption.cancel': 'Redemption cancelled',
-  'backup.run': 'Backup run', 'history.reset': 'History reset',
+  'backup.run': 'Backup run', 'history.reset': 'History reset', 'announcement.send': 'Announcement sent',
 };
 /** Anonymized accounts are stored with an English placeholder name; show it in the current language. */
 const nm = (n) => (n === 'Deleted user' ? t('Deleted user') : n);

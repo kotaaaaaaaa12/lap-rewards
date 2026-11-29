@@ -81,6 +81,8 @@ async function viewStudents(root, query) {
     append(bar, [
       h('span', { class: 'strong' }, t('{n} selected', { n: selected.size })),
       h('button', { class: 'btn small primary', type: 'button', onclick: () => openAwardFlow([...selected.values()], () => { selected.clear(); load(); }) }, t('Award points')),
+      isAdmin() && typeof openAnnounceFlow === 'function'
+        ? h('button', { class: 'btn small', type: 'button', onclick: () => openAnnounceFlow({ students: [...selected.values()] }) }, t('Send notification')) : null,
       h('button', { class: 'btn small', type: 'button', onclick: async () => {
         const cid = await pickClass(t('Move {n} students to…', { n: selected.size }), cl.classes);
         if (cid === undefined) return;

@@ -164,4 +164,25 @@ export const MIGRATIONS: Migration[] = [
          SELECT 'push_audit_cursor', CAST(COALESCE(MAX(id), 0) AS TEXT) FROM audit_logs`,
     ],
   },
+  {
+    // Announcements: free-text notifications written and sent by an administrator.
+    id: '0003_announcements',
+    statements: [
+      // Students can switch announcements off separately (default: on).
+      `ALTER TABLE notification_prefs ADD COLUMN announcements INTEGER NOT NULL DEFAULT 1 CHECK (announcements IN (0,1))`,
+
+      // A record of what was sent, to whom and when. The sender may be deleted later; the record stays.
+      `CREATE TABLE admin_notifications (
+        id              INTEGER PRIMARY KEY AUTOINCREMENT,
+        sender_id       INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        title           TEXT NOT NULL,
+        body            TEXT NOT NULL,
+        audience        TEXT NOT NULL,
+        students        INTEGER NOT NULL,
+        devices         INTEGER NOT NULL,
+        idempotency_key TEXT NOT NULL UNIQUE,
+        created_at      TEXT NOT NULL DEFAULT (${NOW})
+      )`,
+    ],
+  },
 ];

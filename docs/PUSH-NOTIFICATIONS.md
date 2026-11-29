@@ -11,12 +11,25 @@
 | An award is cancelled / a deduction is corrected | Point changes | *Award cancelled* / *Points corrected* |
 | A reward redemption is completed | Reward requests | *Reward redemption completed* — `<reward name>` |
 | A redemption is cancelled and the points returned | Reward requests | *Reward request cancelled* |
+| An administrator's announcement | Announcements | the administrator's own title and text |
 
 A student's own redemption request does not notify them. Tapping a notification opens the app at the history or rewards page.
 
 **Asking after sign-in.** In the installed app (added to the Home Screen / PWA), a student who signs in, or who has just created the account, is asked once in a dialog on the home page: *Turn on notifications?* with *Not now* and *Turn on notifications*. Only the tap on that button opens the browser's own permission prompt (browsers, iOS in particular, refuse to show it without a tap, so it cannot be opened automatically). The answer is remembered per person on this device (`localStorage`, key `lap_push_<user id>`); closing the dialog counts as *Not now*. A student who had notifications on and signed out gets them back at the next sign-in without any question. In an ordinary browser tab nothing is asked; use the Account card.
 
-Where it lives in the app: **Account → Notifications** (students only). The card shows what applies to the device: *Turn on notifications*, two switches, *Send a test notification*, *Turn off notifications*. Notifications are per device; the two switches are per person.
+Where it lives in the app: **Account → Notifications** (students only). The card shows what applies to the device: *Turn on notifications*, three switches (*Point changes*, *Reward requests*, *Announcements*), *Send a test notification*, *Turn off notifications*. Notifications are per device; the switches are per person.
+
+## Announcements (administrators)
+
+Administrators can write a notification freely and send it to students: **Admin → Announcements → New announcement**, or tick students on the **Students** list and press **Send notification**.
+
+1. Choose who receives it: all students, one class, students without a class, or the students ticked in the list.
+2. Write a title (up to 80 characters) and a message (up to 300). The text is shown exactly as written, in the same words on every device whatever its language.
+3. The dialog shows how many people it will reach before anything is sent (*Reaches 12 of 30 students (14 devices)*), then a review step. A sent notification cannot be taken back.
+
+Who receives it: **active students** who have notifications turned on on a device and have not switched *Announcements* off. Suspended (deactivated) accounts, anonymized accounts, teachers and administrators never receive one, and a send that would reach nobody is refused. Tapping the notification opens the app.
+
+Safety and records: administrators only (enforced on the server); a double tap or retry cannot send twice; at most 20 sends per hour per administrator; every send is kept in the list on the Announcements page and as *Announcement sent* in the activity log (title, audience, number of devices; student names are not stored). A very large group is delivered over a few minutes (40 devices per minute, see *Limits*).
 
 ## Setup
 
@@ -54,7 +67,7 @@ Safari only supports Web Push for apps added to the Home Screen (iOS/iPadOS 16.4
 - **Shared devices:** signing out removes the device from the account (the same person's next sign-in restores it, if they had notifications on). If a session ended without signing out, the next student's home page drops a subscription that is not theirs. A device that someone else registers moves to that person.
 - Only addresses of known browser push services (Google FCM, Mozilla, Apple, Windows) are accepted as device endpoints, so the feature cannot be used to make the Worker contact arbitrary sites.
 - At most 10 devices per person; 30 registrations per hour; 5 test notifications per 10 minutes.
-- Accounts that are deactivated or anonymized receive nothing; anonymized accounts lose their devices in the daily job.
+- **Suspended accounts receive nothing** (points, rewards and announcements alike), and what happened while an account was suspended is not delivered after it is reactivated; new events arrive normally again. Anonymized accounts also lose their devices in the daily job.
 - Devices and preferences are **not** part of the backups (they are tied to a browser and a key pair). After a restore students turn notifications on again.
 
 ## Troubleshooting
@@ -72,4 +85,4 @@ Safari only supports Web Push for apps added to the Home Screen (iOS/iPadOS 16.4
 
 ## Tests
 
-`npm test` covers: the cryptography against the RFC example (`webpush.test.ts`), the server pipeline end to end with a fake push service (`push.test.ts`), the browser-side card and subscription handling (`push-frontend.test.ts`), and the service worker (`sw-push.test.ts`).
+`npm test` covers: the cryptography against the RFC example (`webpush.test.ts`), the server pipeline end to end with a fake push service (`push.test.ts`), the browser-side card and subscription handling (`push-frontend.test.ts`), the service worker (`sw-push.test.ts`), and announcements on the server and in the browser (`announce.test.ts`, `announce-frontend.test.ts`).

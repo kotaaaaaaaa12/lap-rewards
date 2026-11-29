@@ -101,16 +101,18 @@ test('a device belongs to one person, can be checked and removed, and is capped'
 
 test('notification preferences default to on and can be changed', async () => {
   const w = await world();
-  assert.deepEqual((await w.alice.get('/api/me/notifications')).data, { prefs: { points: true, redemptions: true }, devices: 0 });
+  assert.deepEqual((await w.alice.get('/api/me/notifications')).data, { prefs: { points: true, redemptions: true, announcements: true }, devices: 0 });
   assert.equal((await w.alice.call('PUT', '/api/me/notifications', { points: false })).status, 200);
-  assert.deepEqual((await w.alice.get('/api/me/notifications')).data.prefs, { points: false, redemptions: true });
+  assert.deepEqual((await w.alice.get('/api/me/notifications')).data.prefs, { points: false, redemptions: true, announcements: true });
   await w.alice.call('PUT', '/api/me/notifications', { redemptions: false });
-  assert.deepEqual((await w.alice.get('/api/me/notifications')).data.prefs, { points: false, redemptions: false });
+  assert.deepEqual((await w.alice.get('/api/me/notifications')).data.prefs, { points: false, redemptions: false, announcements: true });
   await w.alice.call('PUT', '/api/me/notifications', { points: true });
-  assert.deepEqual((await w.alice.get('/api/me/notifications')).data.prefs, { points: true, redemptions: false });
+  assert.deepEqual((await w.alice.get('/api/me/notifications')).data.prefs, { points: true, redemptions: false, announcements: true });
+  await w.alice.call('PUT', '/api/me/notifications', { announcements: false });
+  assert.deepEqual((await w.alice.get('/api/me/notifications')).data.prefs, { points: true, redemptions: false, announcements: false });
   assert.equal((await w.alice.call('PUT', '/api/me/notifications', {})).status, 400);
   assert.equal((await w.alice.call('PUT', '/api/me/notifications', { points: 'yes' })).status, 400);
-  assert.deepEqual((await w.bob.get('/api/me/notifications')).data.prefs, { points: true, redemptions: true }, 'per person');
+  assert.deepEqual((await w.bob.get('/api/me/notifications')).data.prefs, { points: true, redemptions: true, announcements: true }, 'per person');
 });
 
 test('an award is delivered once, only to the awarded student\'s devices, encrypted and VAPID-signed', async (t) => {

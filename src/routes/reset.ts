@@ -29,6 +29,7 @@ const SUMMARY_SQL = `
          (SELECT COUNT(*) FROM redemptions) AS redemptions,
          (SELECT COUNT(*) FROM redemptions WHERE status = 'pending') AS pending_redemptions,
          (SELECT COUNT(*) FROM audit_logs) AS audit_logs,
+         (SELECT COUNT(*) FROM admin_notifications) AS announcements,
          (SELECT COALESCE(SUM(balance), 0) FROM users) AS points_total`;
 
 export function resetRoutes(r: Router) {
@@ -59,7 +60,7 @@ export function resetRoutes(r: Router) {
       db.prepare('DELETE FROM redemptions'),
       db.prepare('DELETE FROM point_transactions'),
       db.prepare('UPDATE users SET balance = 0 WHERE balance <> 0'),
-      ...(clearLog ? [db.prepare('DELETE FROM audit_logs')] : []),
+      ...(clearLog ? [db.prepare('DELETE FROM audit_logs'), db.prepare('DELETE FROM admin_notifications')] : []),
       db.prepare(GUARD_SQL),
       // Written last, so it survives a cleared activity log: the reset itself is always on record.
       auditStmt(db, c.user!.id, 'history.reset', null, null, {
@@ -72,7 +73,10 @@ export function resetRoutes(r: Router) {
     ]);
     return json({
       ok: true,
-      deleted: { transactions: before.transactions, redemptions: before.redemptions, audit_logs: clearLog ? before.audit_logs : 0 },
+      deleted: {
+        transactions: before.transactions, redemptions: before.redemptions,
+        audit_logs: clearLog ? before.audit_logs : 0, announcements: clearLog ? before.announcements : 0,
+      },
       backup,
     });
   });

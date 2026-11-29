@@ -158,6 +158,7 @@ async function render() {
     else if (role === 'admin' && path === '/admin/redemptions') view = (r) => viewAdminRedemptions(r, query);
     else if (role === 'admin' && path === '/admin/audit') view = viewAdminAudit;
     else if (role === 'admin' && path === '/admin/backups') view = viewAdminBackups;
+    else if (role === 'admin' && path === '/admin/announcements' && typeof viewAdminAnnouncements === 'function') view = viewAdminAnnouncements;
     else { location.replace('#/students'); return; }
   }
   if (!view) { location.replace('#/'); return; }

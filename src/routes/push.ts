@@ -61,12 +61,12 @@ export function pushRoutes(r: Router) {
     const uid = c.user!.id;
     const db = c.env.DB;
     const [prefs, devices] = await db.batch([
-      db.prepare('SELECT points, redemptions FROM notification_prefs WHERE user_id = ?1').bind(uid),
+      db.prepare('SELECT points, redemptions, announcements FROM notification_prefs WHERE user_id = ?1').bind(uid),
       db.prepare('SELECT COUNT(*) AS n FROM push_subscriptions WHERE user_id = ?1').bind(uid),
     ]);
-    const p = prefs.results[0] as { points: number; redemptions: number } | undefined;
+    const p = prefs.results[0] as { points: number; redemptions: number; announcements: number } | undefined;
     return json({
-      prefs: { points: p ? !!p.points : true, redemptions: p ? !!p.redemptions : true },
+      prefs: { points: p ? !!p.points : true, redemptions: p ? !!p.redemptions : true, announcements: p ? !!p.announcements : true },
       devices: (devices.results[0] as { n: number }).n,
     });
   });
@@ -80,13 +80,16 @@ export function pushRoutes(r: Router) {
     };
     const points = pick(body.points);
     const redemptions = pick(body.redemptions);
-    if (points === null && redemptions === null) throw bad('Nothing to update.');
+    const announcements = pick(body.announcements);
+    if (points === null && redemptions === null && announcements === null) throw bad('Nothing to update.');
     await c.env.DB
       .prepare(
-        `INSERT INTO notification_prefs (user_id, points, redemptions) VALUES (?1, COALESCE(?2, 1), COALESCE(?3, 1))
-         ON CONFLICT(user_id) DO UPDATE SET points = COALESCE(?2, points), redemptions = COALESCE(?3, redemptions)`,
+        `INSERT INTO notification_prefs (user_id, points, redemptions, announcements)
+           VALUES (?1, COALESCE(?2, 1), COALESCE(?3, 1), COALESCE(?4, 1))
+         ON CONFLICT(user_id) DO UPDATE SET points = COALESCE(?2, points), redemptions = COALESCE(?3, redemptions),
+           announcements = COALESCE(?4, announcements)`,
       )
-      .bind(c.user!.id, points, redemptions)
+      .bind(c.user!.id, points, redemptions, announcements)
       .run();
     return json({ ok: true });
   });

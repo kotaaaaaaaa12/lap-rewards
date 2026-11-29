@@ -8,8 +8,8 @@ async function openResetFlow(onDone) {
   if (!s) return;
 
   const log = h('select', { id: 'reset_log', 'aria-label': t('What to do with the activity log') },
-    h('option', { value: '' }, t('Keep the activity log')),
-    h('option', { value: '1' }, t('Also clear the activity log ({n} entries)', { n: s.audit_logs })));
+    h('option', { value: '' }, t('Keep the activity log and sent announcements')),
+    h('option', { value: '1' }, t('Also clear the activity log and sent announcements ({n} entries)', { n: s.audit_logs + s.announcements })));
   const word = h('input', { id: 'reset_word', type: 'text', autocomplete: 'off', autocapitalize: 'characters', placeholder: 'RESET' });
 
   const body = h('div', null,

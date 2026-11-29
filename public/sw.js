@@ -4,7 +4,7 @@
 // network-first with a cache fallback, so a new deploy is picked up immediately
 // and the app still opens without a connection.
 const CACHE = 'lap-shell';
-const SHELL = ['/', '/style.css', '/i18n.js', '/i18n-push.js', '/i18n-reset.js', '/core.js', '/student.js', '/staff.js', '/admin.js', '/push.js', '/reset.js', '/main.js', '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png'];
+const SHELL = ['/', '/style.css', '/i18n.js', '/i18n-push.js', '/i18n-reset.js', '/i18n-announce.js', '/core.js', '/student.js', '/staff.js', '/admin.js', '/push.js', '/reset.js', '/announce.js', '/main.js', '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

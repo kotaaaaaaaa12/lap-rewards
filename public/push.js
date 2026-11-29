@@ -158,6 +158,8 @@ function pushCard() {
             h('input', { type: 'checkbox', checked: st.prefs.points, onchange: (ev) => savePref('points', ev.target) }), t('Point changes')),
           h('label', { class: 'check' },
             h('input', { type: 'checkbox', checked: st.prefs.redemptions, onchange: (ev) => savePref('redemptions', ev.target) }), t('Reward requests')),
+          h('label', { class: 'check' },
+            h('input', { type: 'checkbox', checked: st.prefs.announcements, onchange: (ev) => savePref('announcements', ev.target) }), t('Announcements')),
           h('div', { class: 'button-row' },
             h('button', { class: 'btn small ghost', type: 'button', onclick: async (ev) => {
               const res = await act(ev.currentTarget, () => api('POST', '/me/push/test', {}));

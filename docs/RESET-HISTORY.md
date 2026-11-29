@@ -13,7 +13,7 @@ Administrator → **Award history** → **Reset history…** The dialog shows ho
 | | Deleted | Kept |
 |---|---|---|
 | Always | every point entry, every reward request (also pending ones), queued push notifications; all balances become 0 | accounts, passwords, classes, rewards |
-| Optional | the activity log | – (a single entry "History reset" is always written, so the reset itself is on record) |
+| Optional | the activity log and the list of sent announcements | – (a single entry "History reset" is always written, so the reset itself is on record) |
 
 Test accounts are not removed by a reset. Test *students* have no history afterwards, so **Accounts → Delete** removes them completely instead of anonymizing them. A test *teacher or administrator* appears in the activity log as the person who acted; they can only be removed completely if the activity log was cleared as well (otherwise they are anonymized, which is also fine).
 

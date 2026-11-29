@@ -49,7 +49,7 @@ Translations live in `public/i18n.js` (the notification feature adds its own ent
 
 - **Student**: self-registers, sees balance and history, redeems rewards, changes password, can turn on push notifications.
 - **Teacher**: searches students (by name or login ID, or by class), awards points to one or many students, cancels awards they made, creates and edits classes, assigns students to classes.
-- **Administrator**: everything a teacher can do, plus accounts (create, reset password, deactivate, change role, delete), manual point adjustments, rewards, redemptions, activity log, backups. An administrator can also cancel any award, can invalidate a redemption even after it was completed (the points are returned), and can reset the point history, e.g. to remove test data before real use (see [docs/RESET-HISTORY.md](docs/RESET-HISTORY.md)).
+- **Administrator**: everything a teacher can do, plus accounts (create, reset password, deactivate, change role, delete), manual point adjustments, rewards, redemptions, activity log, backups. An administrator can also cancel any award, can invalidate a redemption even after it was completed (the points are returned), and can reset the point history, e.g. to remove test data before real use (see [docs/RESET-HISTORY.md](docs/RESET-HISTORY.md)), and can write and send push-notification announcements to students (see [docs/PUSH-NOTIFICATIONS.md](docs/PUSH-NOTIFICATIONS.md)).
 
 ### Deactivate vs. delete
 
@@ -60,7 +60,7 @@ All permissions are enforced on the server.
 
 ## Push notifications
 
-Students can turn on notifications on a device (Account → Notifications) and are told when points are awarded, deducted, corrected or cancelled, and when a reward redemption is completed or cancelled. Each kind can be switched off separately, and the app works the same without notifications. In the installed app a student is asked once, right after signing in, whether to turn them on. On iPhone and iPad the app must first be added to the Home Screen. Details, privacy notes and troubleshooting: [docs/PUSH-NOTIFICATIONS.md](docs/PUSH-NOTIFICATIONS.md).
+Students can turn on notifications on a device (Account → Notifications) and are told when points are awarded, deducted, corrected or cancelled, and when a reward redemption is completed or cancelled. An administrator can also send a free-text announcement to everyone, a class, or chosen students. Each kind can be switched off separately, and the app works the same without notifications. In the installed app a student is asked once, right after signing in, whether to turn them on. On iPhone and iPad the app must first be added to the Home Screen. Details, privacy notes and troubleshooting: [docs/PUSH-NOTIFICATIONS.md](docs/PUSH-NOTIFICATIONS.md).
 
 ## Local development
 

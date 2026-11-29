@@ -1,0 +1,35 @@
+'use strict';
+// Japanese text for administrator announcements (extends the table of i18n.js; load it right after i18n.js).
+Object.assign(JA, {
+  // announcements page and dialog
+  'Announcements': 'お知らせ',
+  'New announcement': '新しいお知らせ',
+  'Send announcement': 'お知らせを送る',
+  'Send notification': '通知を送る',
+  'Send a push notification to students. Only students who turned on notifications on a device receive it; suspended accounts never do.': '生徒にプッシュ通知を送ります。端末で通知をオンにしている生徒だけに届きます。停止中のアカウントには届きません。',
+  'Send to': '送り先',
+  'All students': '全生徒',
+  'One class': 'クラスを選ぶ',
+  'Students without a class': 'クラス未割り当ての生徒',
+  'A class that no longer exists': 'すでに存在しないクラス',
+  '1 chosen student': '選んだ生徒1人',
+  '{n} chosen students': '選んだ生徒{n}人',
+  'Title': 'タイトル',
+  'Message': '本文',
+  'e.g. No school tomorrow': '例: 明日は休校です',
+  'Reaches {students} of {total} students ({devices} devices).': '{total}人中{students}人に届きます(端末{devices}台)。',
+  'Nobody can receive this yet: no one in this group has turned on notifications.': 'このグループには通知をオンにしている人がいないため、まだ誰にも届きません。',
+  'Enter a title and a message.': 'タイトルと本文を入力してください。',
+  'To: {who}': '送り先: {who}',
+  'Check the text. A sent notification cannot be taken back.': '内容を確認してください。送った通知は取り消せません。',
+  'Delivery to many devices can take a few minutes.': '端末が多い場合、全員に届くまで数分かかります。',
+  'Send now': '今すぐ送る',
+  'Sent to {n} students.': '{n}人に送信しました。',
+  'Already sent. Nothing was sent twice.': '送信済みです。二重には送っていません。',
+  'No announcements sent yet.': 'まだお知らせは送っていません。',
+  '{students} students · {devices} devices': '{students}人・端末{devices}台',
+  // activity log label and server messages
+  'Announcement sent': 'お知らせを送信',
+  'Choose who should receive the notification.': '送り先を選んでください。',
+  'No student with notifications turned on matches this selection.': '通知をオンにしている生徒が、この選択にはいません。',
+});

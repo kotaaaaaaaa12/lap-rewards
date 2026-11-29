@@ -154,6 +154,9 @@ export function renderMessage(kind: string, data: Record<string, unknown>, lang:
         body: reward,
         url: '/#/rewards',
       };
+    case 'admin.message':
+      // Free text written by an administrator: shown exactly as written (shortened to fit).
+      return { title: clip(data.title, 80) || 'LAP Rewards', body: clip(data.body, 300), url: '/' };
     case 'test':
       return {
         title: 'LAP Rewards',

@@ -42,6 +42,7 @@ test('the summary tells what a reset would delete', async () => {
   assert.equal(s.redemptions, 2);
   assert.equal(s.pending_redemptions, 1);
   assert.ok(s.audit_logs >= 1);
+  assert.equal(s.announcements, 0);
   assert.equal(s.points_total, 50 + 50 + 20 - 30 - 30);
 });
 
@@ -61,7 +62,7 @@ test('reset deletes history and zeroes balances, keeps accounts, classes, reward
   const auditBefore = count(w, 'audit_logs');
   const r = await w.admin.post('/api/admin/history/reset', { confirm: 'RESET' });
   assert.equal(r.status, 200);
-  assert.deepEqual(r.data.deleted, { transactions: 5, redemptions: 2, audit_logs: 0 });
+  assert.deepEqual(r.data.deleted, { transactions: 5, redemptions: 2, audit_logs: 0, announcements: 0 });
 
   assert.equal(count(w, 'point_transactions'), 0);
   assert.equal(count(w, 'redemptions'), 0);
@@ -181,4 +182,39 @@ test('the limit on resets is separate from the limit on password resets', async 
   // history resets have their own limit: 5 per hour
   for (let i = 0; i < 4; i++) assert.equal((await w.admin.post('/api/admin/history/reset', { confirm: 'RESET' })).status, 200);
   assert.equal((await w.admin.post('/api/admin/history/reset', { confirm: 'RESET' })).status, 429);
+});
+
+test('sent announcements are part of the log: kept by default, cleared together with the activity log', async (t) => {
+  const real = globalThis.fetch;
+  globalThis.fetch = (async () => new Response(null, { status: 201 })) as typeof fetch;
+  t.after(() => { globalThis.fetch = real; });
+  const w = await withHistory();
+  const browser = await newBrowserSubscription();
+  await w.alice.post('/api/me/push/subscribe', { endpoint: 'https://fcm.googleapis.com/fcm/send/a', keys: { p256dh: browser.p256dh, auth: browser.auth } });
+  await w.admin.post('/api/admin/announcements', { title: 'Test', body: 'test message', audience: { type: 'all' }, key: key() });
+  assert.equal(count(w, 'admin_notifications'), 1);
+  assert.equal((await w.admin.get('/api/admin/history/summary')).data.announcements, 1);
+
+  await w.admin.post('/api/admin/history/reset', { confirm: 'RESET' });
+  assert.equal(count(w, 'admin_notifications'), 1, 'kept');
+  const r = await w.admin.post('/api/admin/history/reset', { confirm: 'RESET', clear_activity_log: true });
+  assert.equal(r.data.deleted.announcements, 1);
+  assert.equal(count(w, 'admin_notifications'), 0);
+});
+
+test('clearing the activity log also clears the list of sent announcements (and only then)', async (t) => {
+  const real = globalThis.fetch;
+  globalThis.fetch = (async () => new Response(null, { status: 201 })) as typeof fetch;
+  t.after(() => { globalThis.fetch = real; });
+  const w = await withHistory();
+  const browser = await newBrowserSubscription();
+  await w.alice.post('/api/me/push/subscribe', { endpoint: 'https://fcm.googleapis.com/fcm/send/a', keys: { p256dh: browser.p256dh, auth: browser.auth }, lang: 'en' });
+  assert.equal((await w.admin.post('/api/admin/announcements', { title: 'Test', body: 'Only a test', audience: { type: 'all' }, key: key() })).status, 201);
+  assert.equal((await w.admin.get('/api/admin/history/summary')).data.announcements, 1);
+
+  await w.admin.post('/api/admin/history/reset', { confirm: 'RESET' });
+  assert.equal(count(w, 'admin_notifications'), 1, 'kept when the activity log is kept');
+  const r = await w.admin.post('/api/admin/history/reset', { confirm: 'RESET', clear_activity_log: true });
+  assert.equal(r.data.deleted.announcements, 1);
+  assert.equal(count(w, 'admin_notifications'), 0);
 });

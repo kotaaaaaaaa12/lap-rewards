@@ -10,6 +10,7 @@ import { staffRoutes } from './routes/staff.ts';
 import { adminRoutes } from './routes/admin.ts';
 import { pushRoutes } from './routes/push.ts';
 import { resetRoutes } from './routes/reset.ts';
+import { announceRoutes } from './routes/announce.ts';
 import { pruneBackups, runBackup } from './backup.ts';
 import { PUSH_CRON, defer, dispatchPushEvents, pushCleanupStmts, runPushCron } from './push.ts';
 
@@ -20,6 +21,7 @@ staffRoutes(router);
 adminRoutes(router);
 pushRoutes(router);
 resetRoutes(router);
+announceRoutes(router);
 
 const UNSAFE = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 // Requests that can create a notification-worthy event (a ledger row or a completed redemption).

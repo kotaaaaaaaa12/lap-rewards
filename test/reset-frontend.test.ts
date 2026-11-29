@@ -23,7 +23,7 @@ function makeApp(role: string, opts: { loadReset?: boolean } = {}) {
   const files = ['i18n', 'i18n-reset', 'core', 'staff'].concat(opts.loadReset === false ? [] : ['reset']);
   for (const f of files) vm.runInContext(readFileSync(`public/${f}.js`, 'utf8'), ctx, { filename: f + '.js' });
 
-  const state = { summary: { transactions: 12, redemptions: 3, pending_redemptions: 1, audit_logs: 40, points_total: 77 }, failReset: false };
+  const state = { summary: { transactions: 12, redemptions: 3, pending_redemptions: 1, audit_logs: 40, announcements: 2, points_total: 77 }, failReset: false };
   ctx.__api = async (method: string, path: string, body?: any) => {
     calls.push([method, path, body]);
     if (method === 'GET' && path.startsWith('/points/transactions')) return { transactions: [] };
@@ -68,7 +68,8 @@ test('the dialog states exactly what will be deleted and offers a danger button'
   assert.match(body, /permanently deletes 12 point entries and 3 reward requests \(1 still pending\)/);
   assert.match(body, /sets every balance to 0/);
   assert.match(body, /A backup is saved automatically just before/);
-  assert.match(body, /Also clear the activity log \(40 entries\)/);
+  assert.match(body, /Keep the activity log and sent announcements/);
+  assert.match(body, /Also clear the activity log and sent announcements \(42 entries\)/);
   assert.deepEqual(plain(m.actions.map((a) => [a.label, a.kind])), [['Cancel', 'ghost'], ['Delete history', 'danger']]);
   assert.equal(byId(m.body, 'reset_word').attrs.placeholder, 'RESET');
   assert.ok(!app.calls.some(([me, p]) => me === 'POST' && p === '/admin/history/reset'), 'opening the dialog deletes nothing');

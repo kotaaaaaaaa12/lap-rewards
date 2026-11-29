@@ -20,7 +20,7 @@ function makeBrowser(o: Opts = {}) {
   const store = new Map<string, string>(Object.entries(o.stored ?? {}));
   const modals: { title: string; body: FakeEl; actions: any[]; closed: boolean }[] = [];
   const server = {
-    devices: new Set(o.serverKnows ?? []), lang: o.serverLang ?? 'en', prefs: { points: true, redemptions: true },
+    devices: new Set(o.serverKnows ?? []), lang: o.serverLang ?? 'en', prefs: { points: true, redemptions: true, announcements: true },
   };
   const makeSub = (endpoint: string) => ({
     endpoint,
@@ -155,14 +155,18 @@ test('turned on: shows the switches, saves changes, sends a test, and turns off 
   const b = makeBrowser({ permission: 'granted', existing: ep, serverKnows: [ep] });
   let c = await b.card();
   assert.match(text(c), /Notifications are on for this device\./);
-  assert.match(text(c), /Point changes/); assert.match(text(c), /Reward requests/);
+  assert.match(text(c), /Point changes/); assert.match(text(c), /Reward requests/); assert.match(text(c), /Announcements/);
   const boxes = c.all().filter((e) => e.tag === 'input');
-  assert.equal(boxes.length, 2);
+  assert.equal(boxes.length, 3);
   assert.ok(boxes.every((x) => x.checked));
 
   boxes[0].checked = false; await boxes[0].fire('change');
   assert.deepEqual(plain(b.log.api.filter(([m]) => m === 'PUT').at(-1)), ['PUT', '/me/notifications', { points: false }]);
   assert.equal(b.server.prefs.points, false);
+
+  boxes[2].checked = false; await boxes[2].fire('change');
+  assert.equal(b.server.prefs.announcements, false, 'announcements have their own switch');
+  boxes[2].checked = true; await boxes[2].fire('change');
 
   // a failed save puts the switch back
   b.ctx.api = async (m: string, p: string, body?: any) => { if (m === 'PUT') { const e: any = new Error('nope'); e.status = 500; throw e; } return b.ctx.__api(m, p, body); };
