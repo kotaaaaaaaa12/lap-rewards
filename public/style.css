@@ -187,7 +187,7 @@ input[type=checkbox] { accent-color: #fff; }
 .select-all, .check { display: flex; align-items: center; gap: .5rem; padding: .3rem .2rem; color: var(--muted); font-size: .9rem; }
 .chip { display: inline-block; padding: .1rem .6rem; border-radius: 999px; background: rgba(255, 255, 255, .09); color: #fff; font-size: .75rem; font-weight: 650; box-shadow: var(--glass-specular); }
 .chip.pending { background: rgba(255, 224, 138, .10); color: var(--warn); } .chip.completed { background: rgba(141, 255, 203, .10); color: var(--pos); }
-.chip.cancelled { background: rgba(255, 180, 168, .10); color: var(--neg); } .chip.strong { background: #fff; color: var(--navy); }
+.chip.cancelled { background: rgba(255, 180, 168, .10); color: var(--neg); } .chip.strong { background: linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, .18)); border-color: rgba(255, 255, 255, .45); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .45), inset 0 0 10px rgba(255, 255, 255, .10), 0 4px 14px rgba(0, 0, 0, .35); color: var(--navy); }
 .notice { background: rgba(255, 224, 138, .08); border: 1px solid rgba(255, 224, 138, .45); color: var(--warn); padding: .75rem 1rem; border-radius: var(--radius-md); -webkit-backdrop-filter: var(--glass-blur-soft); backdrop-filter: var(--glass-blur-soft); box-shadow: var(--glass-specular); }
 .notice a { color: var(--warn); }
 .kv { display: grid; grid-template-columns: 7rem 1fr; gap: .5rem .75rem; margin: 0; align-items: center; } .kv dt { color: var(--muted); } .kv dd { margin: 0; font-weight: 600; }
@@ -222,8 +222,8 @@ input::-webkit-inner-spin-button, input::-webkit-contacts-auto-fill-button {
   -webkit-backdrop-filter: var(--glass-blur-soft); backdrop-filter: var(--glass-blur-soft);
   box-shadow: var(--glass-specular); transition: background .2s ease, transform .2s ease, box-shadow .2s ease; }
 .btn:hover { background: var(--glass-hi); }
-.btn.primary { background: #fff; border-color: #fff; color: var(--navy); box-shadow: 0 0 5px rgba(0, 0, 0, .1), var(--glass-specular); }
-.btn.primary:hover { background: #e9f0ff; }
+.btn.primary { background: linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, .18)); border-color: rgba(255, 255, 255, .45); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .45), inset 0 0 10px rgba(255, 255, 255, .10), 0 4px 14px rgba(0, 0, 0, .35); color: var(--navy); }
+.btn.primary:hover { background: linear-gradient(180deg, rgba(255, 255, 255, .50), rgba(255, 255, 255, .26)); }
 .btn.danger { background: var(--neg); border-color: var(--neg); color: #4d0b00; }
 .btn.ghost { background: transparent; } .btn.small { padding: .35rem .8rem; font-size: .85rem; } /* Fixed height: flex centres the label for <a> buttons too (a <button> centres it by itself, an <a> does not). */
 .btn.block { display: flex; align-items: center; justify-content: center; width: 100%; height: 46px; padding-top: 0; padding-bottom: 0; }
@@ -236,7 +236,7 @@ input::-webkit-inner-spin-button, input::-webkit-contacts-auto-fill-button {
 .subnav { display: flex; gap: .4rem; overflow-x: auto; padding-bottom: .2rem; }
 .subnav a { white-space: nowrap; padding: .4rem .9rem; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); text-decoration: none; color: var(--muted); font-weight: 600; font-size: .9rem;
   -webkit-backdrop-filter: var(--glass-blur-soft); backdrop-filter: var(--glass-blur-soft); box-shadow: var(--glass-specular); transition: background .2s ease, transform .2s ease; }
-.subnav a.active { background: #fff; color: var(--navy); border-color: #fff; }
+.subnav a.active { background: linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, .18)); border-color: rgba(255, 255, 255, .45); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .45), inset 0 0 10px rgba(255, 255, 255, .10), 0 4px 14px rgba(0, 0, 0, .35); color: var(--navy); }
 .action-bar { position: fixed; z-index: 7; left: .6rem; right: .6rem; bottom: calc(76px + var(--safe-bottom)); display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: center; padding: .7rem 1rem; border-radius: var(--radius); box-shadow: var(--shadow), var(--glass-specular); background: rgba(10, 40, 98, .38); }
 @media (min-width: 900px) { .action-bar { bottom: 1rem; max-width: 720px; margin: 0 auto; } }
 .plain { list-style: none; padding: 0; margin: .5rem 0; } .scroll { max-height: 14rem; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .4rem .8rem; }
@@ -277,6 +277,7 @@ dialog.modal::backdrop { background: rgba(3, 10, 30, .38); -webkit-backdrop-filt
   .tabbar a:hover { background: rgba(255, 255, 255, .12); }
   .tabbar a.active:hover { background: linear-gradient(145deg, rgba(255, 255, 255, .50), rgba(255, 255, 255, .26)); }
   .subnav a:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .14); }
+  .subnav a.active:hover { background: linear-gradient(180deg, rgba(255, 255, 255, .50), rgba(255, 255, 255, .26)); }
   .card:hover { box-shadow: var(--glass-hover-shadow), var(--glass-specular); }
 }
 .btn:active, .tabbar a:active, .subnav a:active { transform: scale(.98); }
