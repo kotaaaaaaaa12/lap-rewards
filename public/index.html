@@ -16,6 +16,20 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <!-- Liquid Glass: hidden SVG lens filter (CodePen "Liquid Glass Apple" by wprod, MIT).
+       Defined once here; style.css references it as url(#lensFilter) on chrome surfaces only. -->
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="lensFilter" x="0%" y="0%" width="100%" height="100%" filterUnits="objectBoundingBox">
+      <feComponentTransfer in="SourceAlpha" result="alpha">
+        <feFuncA type="identity" />
+      </feComponentTransfer>
+      <feGaussianBlur in="alpha" stdDeviation="50" result="blur" />
+      <feDisplacementMap in="SourceGraphic" in2="blur" scale="50" xChannelSelector="A" yChannelSelector="A" />
+    </filter>
+  </svg>
+  <!-- Liquid Glass: slow-drifting gradient-blob layer. It sits behind the app
+       (z-index -1, above body::before) and never replaces the bg.jpg photo. -->
+  <div class="ambient" aria-hidden="true"></div>
   <div id="app"><p class="boot">Loading…</p></div>
   <div id="toast" role="status" aria-live="polite"></div>
   <noscript>LAP Rewards needs JavaScript to run.</noscript>
