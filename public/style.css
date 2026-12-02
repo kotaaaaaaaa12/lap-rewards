@@ -157,7 +157,7 @@ p { margin: .5rem 0; }
 .tabbar { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; display: flex; gap: .25rem; padding: .35rem .5rem calc(.35rem + var(--safe-bottom)); border-width: 1px 0 0; border-radius: 0; }
 .tabbar a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .45rem .25rem; border-radius: 16px; text-decoration: none; color: var(--muted); font-size: .72rem; font-weight: 600; }
 .tabbar a .icon { width: 1.5rem; height: 1.5rem; }
-.tabbar a.active { color: var(--navy); background: #fff; box-shadow: 0 4px 14px rgba(3, 12, 40, .35), var(--glass-specular); }
+.tabbar a.active { color: var(--navy); background: linear-gradient(145deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .20)); border: 1px solid rgba(255, 255, 255, .45); -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%); box-shadow: 0 4px 14px rgba(3, 12, 40, .28), var(--glass-specular); }
 .content { max-width: 760px; margin: 0 auto; padding: 1rem; }
 .page { display: flex; flex-direction: column; gap: .9rem; }
 .section-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .3rem; }
@@ -275,11 +275,12 @@ dialog.modal::backdrop { background: rgba(3, 10, 30, .38); -webkit-backdrop-filt
   .btn:hover { transform: translateY(-1px); box-shadow: var(--glass-hover-shadow), var(--glass-specular); }
   .btn.primary:hover { transform: translateY(-1px); }
   .tabbar a:hover { background: rgba(255, 255, 255, .12); }
-  .tabbar a.active:hover { background: #e9f0ff; }
+  .tabbar a.active:hover { background: linear-gradient(145deg, rgba(255, 255, 255, .50), rgba(255, 255, 255, .26)); }
   .subnav a:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .14); }
   .card:hover { box-shadow: var(--glass-hover-shadow), var(--glass-specular); }
 }
 .btn:active, .tabbar a:active, .subnav a:active { transform: scale(.98); }
+.tabbar a:not(.active):active { background: rgba(255, 255, 255, .22); -webkit-backdrop-filter: blur(12px) saturate(140%); backdrop-filter: blur(12px) saturate(140%); }
 
 /* No backdrop-filter support: fall back to a much stronger navy tint so
    text stays readable over the photo. */
