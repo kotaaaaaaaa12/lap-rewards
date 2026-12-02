@@ -154,10 +154,10 @@ p { margin: .5rem 0; }
   padding: calc(.6rem + var(--safe-top)) 1rem .6rem; border-width: 0 0 1px; border-radius: 0; }
 .topbar-title { display: flex; align-items: center; gap: .5rem; font-weight: 700; }
 .topbar-user { font-size: .9rem; color: var(--muted); display: flex; align-items: center; gap: .4rem; max-width: 55%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.tabbar { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; display: flex; gap: .25rem; padding: .35rem .5rem calc(.35rem + var(--safe-bottom)); border-width: 1px 0 0; border-radius: 0; }
-.tabbar a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .45rem .25rem; border-radius: 16px; text-decoration: none; color: var(--muted); font-size: .72rem; font-weight: 600; }
+.tabbar { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; padding: .35rem .5rem calc(.35rem + var(--safe-bottom)); border-width: 1px 0 0; border-radius: 0; }
+.tabbar a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .45rem .5rem; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; background: rgba(30, 32, 48, 0.55); text-decoration: none; color: #a8a8b2; font-size: .72rem; font-weight: 650; -webkit-backdrop-filter: var(--glass-blur-soft); backdrop-filter: var(--glass-blur-soft); box-shadow: var(--glass-specular); transition: transform 150ms ease, background 150ms ease, color 150ms ease; }
 .tabbar a .icon { width: 1.5rem; height: 1.5rem; }
-.tabbar a.active { color: var(--navy); background: linear-gradient(145deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .20)); border: 1px solid rgba(255, 255, 255, .45); -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%); box-shadow: 0 4px 14px rgba(3, 12, 40, .28), var(--glass-specular); }
+.tabbar a.active { border-color: rgba(255, 255, 255, 0.32); background: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.12)); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); color: #f5f5f5; box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 10px rgba(255, 255, 255, 0.1), 0 4px 14px rgba(0, 0, 0, 0.35); }
 .content { max-width: 760px; margin: 0 auto; padding: 1rem; }
 .page { display: flex; flex-direction: column; gap: .9rem; }
 .section-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .3rem; }
@@ -274,14 +274,14 @@ dialog.modal::backdrop { background: rgba(3, 10, 30, .38); -webkit-backdrop-filt
   .row:hover { background: rgba(255, 255, 255, .06); }
   .btn:hover { transform: translateY(-1px); box-shadow: var(--glass-hover-shadow), var(--glass-specular); }
   .btn.primary:hover { transform: translateY(-1px); }
-  .tabbar a:hover { background: rgba(255, 255, 255, .12); }
-  .tabbar a.active:hover { background: linear-gradient(145deg, rgba(255, 255, 255, .50), rgba(255, 255, 255, .26)); }
+  .tabbar a:hover { transform: scale(1.03); background: rgba(40, 42, 60, 0.62); }
+  .tabbar a.active:hover { transform: scale(1.03); background: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.12)); }
   .subnav a:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .14); }
   .subnav a.active:hover { background: linear-gradient(180deg, rgba(255, 255, 255, .50), rgba(255, 255, 255, .26)); }
   .card:hover { box-shadow: var(--glass-hover-shadow), var(--glass-specular); }
 }
 .btn:active, .tabbar a:active, .subnav a:active { transform: scale(.98); }
-.tabbar a:not(.active):active { background: rgba(255, 255, 255, .22); -webkit-backdrop-filter: blur(12px) saturate(140%); backdrop-filter: blur(12px) saturate(140%); }
+.tabbar a:active { transform: scale(0.96); }
 
 /* No backdrop-filter support: fall back to a much stronger navy tint so
    text stays readable over the photo. */
