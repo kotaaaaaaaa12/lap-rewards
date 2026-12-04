@@ -55,7 +55,6 @@ body::before {
   content: ""; position: fixed; inset: 0; z-index: -1;
   /* Layers, top to bottom: legibility overlay, the photo (public/bg.jpg), gradient fallback used until the photo exists. */
   background:
-    linear-gradient(rgba(6, 24, 66, .12), rgba(6, 24, 66, .12)),
     url("/bg.jpg") 68% 50% / cover no-repeat, /* shifted right so the deer stays in view on tall phone screens */
     radial-gradient(60rem 40rem at 85% -10%, rgba(95, 160, 255, .55), transparent 60%),
     radial-gradient(50rem 36rem at -10% 110%, rgba(40, 100, 230, .55), transparent 60%),
@@ -67,17 +66,12 @@ body::before {
    the UI accent stays navy/white. */
 .ambient {
   position: fixed; inset: -4%; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(42% 38% at 12% 10%, rgba(251, 66, 104, 0.06), transparent 70%),
-    radial-gradient(46% 42% at 88% 10%, rgba(99, 102, 241, 0.12), transparent 70%),
-    radial-gradient(40% 46% at 84% 84%, rgba(45, 212, 191, 0.07), transparent 70%),
-    radial-gradient(38% 40% at 14% 86%, rgba(168, 85, 247, 0.10), transparent 70%),
-    radial-gradient(30% 30% at 52% 46%, rgba(56, 189, 248, 0.05), transparent 70%);
-  animation: ambient-drift 60s ease-in-out infinite alternate;
+  background: none;
+  animation: none;
   will-change: transform;
 }
 .ambient::before, .ambient::after {
-  content: ""; position: absolute; border-radius: 50%; filter: blur(60px);
+  content: ""; position: absolute; border-radius: 50%; filter: blur(60px); display: none;
 }
 .ambient::before {
   width: 44vmax; height: 44vmax; top: -8%; right: -6%;
