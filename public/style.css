@@ -143,8 +143,8 @@ p { margin: .5rem 0; }
 .action-bar, dialog.modal { background: var(--glass-chrome-strong); }
 
 /* layout */
-.shell { min-height: 100dvh; padding-bottom: calc(76px + var(--safe-bottom)); }
-.topbar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: .5rem;
+.shell { min-height: 100dvh; padding-top: calc(49px + var(--safe-top)); padding-bottom: calc(76px + var(--safe-bottom)); }
+.topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: .5rem;
   height: calc(49px + var(--safe-top)); padding: var(--safe-top) 1rem 0; border-width: 0; border-radius: 0; }
 .topbar-title { display: flex; align-items: center; gap: .5rem; font-weight: 700; }
 .topbar-user { font-size: .9rem; color: var(--muted); display: flex; align-items: center; gap: .4rem; max-width: 55%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -158,8 +158,8 @@ p { margin: .5rem 0; }
 .section-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .3rem; }
 .back { text-decoration: none; font-weight: 600; }
 @media (min-width: 900px) {
-  .shell { padding-bottom: 0; }
-  .tabbar { position: sticky; top: calc(49px + var(--safe-top)); bottom: auto; justify-content: center; border-width: 0 0 1px; padding: .4rem; }
+  .shell { padding-top: calc(103px + var(--safe-top)); padding-bottom: 0; }
+  .tabbar { position: fixed; top: calc(49px + var(--safe-top)); left: 0; right: 0; bottom: auto; justify-content: center; border-width: 0 0 1px; padding: .4rem; }
   .tabbar a { flex: 0 0 auto; flex-direction: row; gap: .5rem; padding: .5rem 1.1rem; font-size: .9rem; }
   .tabbar a .icon { width: 1.2rem; height: 1.2rem; }
 }
